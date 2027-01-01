@@ -11,9 +11,12 @@ import com.wasterec.app.model.globalmodel.GlobalWeightModel
 import com.wasterec.app.services.ApiService
 import com.wasterec.app.services.GlobalModelService
 import com.wasterec.app.services.SharedPreferenceService
+import com.wasterec.app.utils.CommunicationTelemetryStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import okhttp3.ResponseBody
 
 class GlobalModelRepository(val context: Context? = null, val onException : (exception : Exception)->Unit = {}) : ApiService() {
@@ -70,9 +73,17 @@ class GlobalModelRepository(val context: Context? = null, val onException : (exc
                           onFailed : (message : String)->Unit = {}
                           ){
         this.getGlobamModelService{
-            val response = it.updateModelWeight(globalWeight = globalWeightModel)
+            val serializedBytes = try {
+                Json.encodeToString(globalWeightModel).toByteArray(Charsets.UTF_8).size.toLong()
+            } catch (_: Exception) {
+                (globalWeightModel.weights.length + globalWeightModel.bias.length).toLong()
+            }
+            val payloadWithSize = globalWeightModel.copy(upload_bytes = serializedBytes)
+            val uploadStartMs = System.currentTimeMillis()
+            val response = it.updateModelWeight(globalWeight = payloadWithSize)
+            val uploadLatencyMs = System.currentTimeMillis() - uploadStartMs
             if(response.isSuccessful){
-                println("response ${response.body().toString()}")
+                println("response ${response.body().toString()} (upload=${serializedBytes}B, latency=${uploadLatencyMs}ms)")
                 onSuccess()
             }else{
                 onException(InternalServerErrorException("Token Expired"));

@@ -3,6 +3,7 @@ package com.wasterec.app.manager
 import android.content.Context
 import android.graphics.Bitmap
 import android.util.Log
+import com.wasterec.app.utils.CommunicationTelemetryStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.ResponseBody
@@ -28,6 +29,7 @@ class FileManager(val context : Context) {
                 var byteRead : Int
                 var totalByteRead : Long = 0
                 var fileSize = responseBody.contentLength()
+                val downloadStartMs = System.currentTimeMillis()
 
 
                 Log.d("Download", "Mulai download ke: ${destinationFile.absolutePath}")
@@ -38,7 +40,9 @@ class FileManager(val context : Context) {
                     onProgress(totalByteRead*1f /fileSize)
                 }
 
-                Log.d("Download", "Download Selesai! Ukuran: $totalByteRead bytes")
+                val downloadLatencyMs = System.currentTimeMillis() - downloadStartMs
+                CommunicationTelemetryStore.recordDownload(context, totalByteRead, downloadLatencyMs)
+                Log.d("Download", "Download Selesai! Ukuran: $totalByteRead bytes (${downloadLatencyMs} ms)")
 
             }catch (e: Exception) {
                 Log.e("Download", "Gagal menyimpan file: ${e.message}")
