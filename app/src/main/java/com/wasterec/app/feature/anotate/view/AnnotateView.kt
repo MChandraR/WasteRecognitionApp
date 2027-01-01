@@ -132,7 +132,7 @@ fun AnnotateView(
                         tint = ColorAsset.primaryBlue,
                         modifier = Modifier.padding(0.dp, 10.dp).size(40.dp).clickable(true){
                             annotateViewModel?.goToPreviousData()
-                            annotateViewModel?.datasetManager?.value?.trainingData?.get(annotateViewModel?.currentAnnotateIndex?.value ?:0)?.Input?.let { bitmap ->
+                            annotateViewModel?.datasetManager?.value?.trainingDataset?.get(annotateViewModel?.currentAnnotateIndex?.value ?:0)?.Input?.let { bitmap ->
                                 annotateViewModel.classifyImage(bitmap)
                             }
                         }
@@ -184,7 +184,7 @@ fun AnnotateView(
                         tint = ColorAsset.primaryBlue,
                         modifier = Modifier.padding(0.dp, 10.dp).size(40.dp).clickable(true){
                                 annotateViewModel?.goToNextData()
-                                annotateViewModel?.datasetManager?.value?.trainingData?.get(annotateViewModel?.currentAnnotateIndex?.value ?:0)?.Input?.let { bitmap ->
+                                annotateViewModel?.datasetManager?.value?.trainingDataset?.get(annotateViewModel?.currentAnnotateIndex?.value ?:0)?.Input?.let { bitmap ->
                                     annotateViewModel.classifyImage(bitmap)
                                 }
                             }
@@ -242,7 +242,7 @@ fun AnnotateView(
                                     (annotateViewModel?.datasetManager?.value?.getDataSize() ?: 0) - 1,
                                     (annotateViewModel?.currentAnnotateIndex?.value ?: 0) + 1
                                 )
-                                annotateViewModel?.datasetManager?.value?.trainingData?.get(nextIndex)?.Input?.let { bitmap ->
+                                annotateViewModel?.datasetManager?.value?.trainingDataset?.get(nextIndex)?.Input?.let { bitmap ->
                                     annotateViewModel.classifyImage(bitmap)
                                 }
                                 //Validasi jika index terakhir / gambar terakhir maka lanjut ke halaman selanjutnya
@@ -314,7 +314,7 @@ fun AnnotateView(
                         annotateViewModel.currentAnnotateIndex.value + 1
                     )
                     annotateViewModel.showLabelSelectionMenu.value = false
-                    annotateViewModel.datasetManager.value.trainingData.get(nextIndex).Input.let { bitmap ->
+                    annotateViewModel.datasetManager.value.trainingDataset.get(nextIndex).Input.let { bitmap ->
                         annotateViewModel.classifyImage(bitmap)
                     }
 

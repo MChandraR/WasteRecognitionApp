@@ -5,10 +5,12 @@ import android.content.Context
 import android.widget.Toast
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.application
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavHostController
+import com.wasterec.app.feature.importdataset.data.DatasetClass
 import com.wasterec.app.helper.GlobalModelError
 import com.wasterec.app.manager.FileManager
 import com.wasterec.app.manager.JsonFileManager
@@ -27,6 +29,7 @@ import java.io.File
 
 class HomeViewModel(
     val navHostController: NavHostController,
+    val datasetClassList : SnapshotStateList<DatasetClass>,
     application: Application
 ) : AndroidViewModel(application = application) {
     val globalModelInfoModel : MutableState<GlobalModelInfoModel?> = mutableStateOf(null)

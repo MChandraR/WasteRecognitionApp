@@ -61,7 +61,7 @@ fun DataProcessingView(
             Row(
                 horizontalArrangement = Arrangement.spacedBy(20.dp)
             ){
-                RoundedColoredBox("${(dataProcessingViewModel?.resizedCount?.intValue)?:0}", "Resized", color = ColorAsset.primaryGreen, modifier = Modifier.weight(.5f))
+                RoundedColoredBox("${(dataProcessingViewModel?.randomCropCount?.intValue)?:0}", "Random Crop", color = ColorAsset.primaryGreen, modifier = Modifier.weight(.5f))
                 RoundedColoredBox("${(dataProcessingViewModel?.rotatedCount?.intValue)?:0}", "Rotated", color = ColorAsset.primaryPurple,  modifier = Modifier.weight(.5f))
             }
 

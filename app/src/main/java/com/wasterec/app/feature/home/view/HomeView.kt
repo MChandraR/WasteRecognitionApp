@@ -35,6 +35,7 @@ import com.wasterec.app.model.Destination
 import com.wasterec.app.shared.components.GifLoader
 import com.wasterec.app.ui.color.ColorAsset
 import com.wasterec.app.ui.theme.Typography
+import com.wasterec.app.utils.DirichletDistribution
 import com.wasterec.app.utils.getDateTimeFromTimestamp
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -46,6 +47,7 @@ fun HomeView(
     modifier: Modifier
 ){
 
+    val dirichletDistribution = DirichletDistribution(6,200.0)
     LaunchedEffect(Unit) {
         homeViewModel?.getGlobalModelInfo()
         homeViewModel?.getTrainingStatusForClient()
@@ -184,6 +186,11 @@ fun HomeView(
                 shape = RoundedCornerShape(10.dp),
                 onClick = {
                     homeViewModel?.navHostController?.navigate(route = Destination.WeightLoading)
+//                    dirichletDistribution.sampleDiscrete(100).forEachIndexed {  idx, dist ->
+//                        println("Label ${homeViewModel?.datasetClassList[idx]?.className} : $dist")
+//                        homeViewModel?.datasetClassList[idx]?.minimunCount = dist
+//                        homeViewModel?.datasetClassList[idx]?.maximumCount = dist
+//                    }
                 },
                 modifier = Modifier
                     .fillMaxWidth()

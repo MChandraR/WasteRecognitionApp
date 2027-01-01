@@ -81,13 +81,11 @@ class NSViewModel(val app: Application) : AndroidViewModel(app) {
                     for ((idx, labelName) in folders.withIndex()) {
                         if (idx >= labelPath.size) break // Hindari IndexOutOfBounds
 
-                        // 1. Salin asset ke storage fisik
                         val folderPath =
                             getAbsolutePathFromAsset(app.baseContext, "dataset/$labelName")
                         val folderFile = File(folderPath)
                         labelPath[idx] = folderFile
 
-                        // 2. Ambil semua file gambar di dalam folder tersebut
                         val images = folderFile.listFiles()
                         images?.forEach { imageFile ->
                             if (imageFile.isFile && isImageFile(imageFile.name)) {
@@ -158,7 +156,6 @@ class NSViewModel(val app: Application) : AndroidViewModel(app) {
         stringText.value = lossStr
     }
 
-    // Helper untuk validasi file gambar
     private fun isImageFile(fileName: String): Boolean {
         val extensions = listOf("jpg", "jpeg", "png", "bmp")
         return extensions.any { fileName.lowercase().endsWith(it) }
@@ -175,7 +172,6 @@ class NSViewModel(val app: Application) : AndroidViewModel(app) {
                 getAbsolutePathFromAsset(context, "$assetPath/$child")
             }
         } else {
-            // Optimasi: Jangan salin ulang jika file sudah ada
             if (!destinationFile.exists()) {
                 context.assets.open(assetPath).use { input ->
                     FileOutputStream(destinationFile).use { output ->
@@ -189,15 +185,12 @@ class NSViewModel(val app: Application) : AndroidViewModel(app) {
 
     fun sampler(){
         try {
-            // Menjalankan perintah 'top' satu kali (batch mode)
             val process = Runtime.getRuntime().exec("top -n 1 -d 1")
             val reader = process.inputStream.bufferedReader()
             val output = reader.readText()
 
-            // Cari baris yang mengandung package name aplikasi kamu
             val appLine = output.lines().find { it.contains(app.baseContext.packageName) }
 
-            // Biasanya persentase CPU ada di kolom ke-9 atau ke-10 (tergantung versi Android)
             println(appLine ?: "Data tidak ditemukan")
         } catch (e: Exception) {
             "Error: ${e.message}"
@@ -205,8 +198,8 @@ class NSViewModel(val app: Application) : AndroidViewModel(app) {
 
         var minVal = 1000.0
         viewModelScope.launch {
-            val k = 6 // Misal membagi data ke 5 klien
-            val alpha = 200.0 // Parameter konsentrasi
+            val k = 6
+            val alpha = 200.0
             for (i in 0 until 1000) {
                 val sampler = DirichletSampler(alpha)
                 val proportions = sampler.sample(k)
@@ -221,7 +214,6 @@ class NSViewModel(val app: Application) : AndroidViewModel(app) {
 
                     }
                 }
-                //println("Total: ${proportions.sum()}")
                 println("Min : ${minVal   }")
             }
         }

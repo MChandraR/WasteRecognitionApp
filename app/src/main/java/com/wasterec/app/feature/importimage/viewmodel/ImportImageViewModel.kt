@@ -2,7 +2,9 @@ package com.wasterec.app.feature.importimage.viewmodel
 
 import android.app.Application
 import android.graphics.Bitmap
+import android.os.Build
 import android.widget.Toast
+import androidx.annotation.RequiresApi
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -10,7 +12,6 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.application
 import com.wasterec.app.feature.importdataset.data.DatasetClass
-import com.wasterec.app.feature.importdataset.data.datasetClassList
 import com.wasterec.app.model.TrainingModel
 import com.wasterec.app.utils.resizeWithEdgePadding
 
@@ -19,6 +20,7 @@ class ImportImageViewModel(
     application: Application ,
     var imageDatasetList : SnapshotStateList<TrainingModel>,
     val selectedLabelIndex : MutableState<Int>,
+    val datasetClassList : SnapshotStateList<DatasetClass>,
     val selectedLabel : MutableState<DatasetClass>
 ) : AndroidViewModel(application = application) {
 
@@ -42,6 +44,7 @@ class ImportImageViewModel(
         importedImageList.add(bitmap)
     }
 
+    @RequiresApi(Build.VERSION_CODES.O)
     fun saveImportedImageListToDataset(){
         imageDatasetList.removeAll({it.Label == selectedLabelIndex.value})
         importedImageList.forEach {

@@ -8,13 +8,14 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.AndroidViewModel
 import androidx.navigation.NavHostController
-import com.wasterec.app.feature.importdataset.data.datasetClassList
+import com.wasterec.app.feature.importdataset.data.DatasetClass
 import com.wasterec.app.manager.EfficientNetB0
 import com.wasterec.app.model.Destination
 
-class ClassifyViewModel(val app : Application, val navHostController : NavHostController) : AndroidViewModel(application = app){
+class ClassifyViewModel(val app : Application, val datasetClassList: SnapshotStateList<DatasetClass>, val navHostController : NavHostController) : AndroidViewModel(application = app){
 
     val currentBitMap: MutableState<Bitmap?> = mutableStateOf(null)
     val predictedResult = mutableStateOf("")

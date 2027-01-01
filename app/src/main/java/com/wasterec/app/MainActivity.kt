@@ -28,7 +28,7 @@ import com.wasterec.app.feature.data_preprocessing.viewmodel_factory.DataProcess
 import com.wasterec.app.feature.home.view_model_factory.HomeViewModelFactory
 import com.wasterec.app.feature.home.viewmodel.HomeViewModel
 import com.wasterec.app.feature.importdataset.data.DatasetClass
-import com.wasterec.app.feature.importdataset.data.datasetClassList
+//import com.wasterec.app.feature.importdataset.data.datasetClassList
 import com.wasterec.app.feature.importdataset.viewmodel.ImportDatasetViewModel
 import com.wasterec.app.feature.importdataset.viewmodel_factory.ImportDatasetViewModelFactory
 import com.wasterec.app.feature.importimage.viewmodel.ImportImageViewModel
@@ -69,12 +69,10 @@ class MainActivity : ComponentActivity() {
             val application: Application = this.applicationContext as Application
             val trainingData : SnapshotStateList<TrainingModel> = remember {mutableStateListOf()}
             val selectedLabelIndex : MutableState<Int> = remember {mutableStateOf(0)}
-            val selectedLabel : MutableState<DatasetClass> = remember {mutableStateOf(
-                datasetClassList[0]
-            )}
+
             val selectedTrainingData : MutableState<TrainingData> = remember {
                 mutableStateOf(
-                    TrainingData("", "", "", 0,listOf(),0, "", listOf(), 0f)
+                    TrainingData("", "", "", 0,listOf(),0F, listOf(), 0F, 0L, "", listOf(), 0, listOf(), "", 0F, 0F, 0F)
                 )
             }
             val datasetManager: MutableState<DatasetManager> = remember { mutableStateOf(DatasetManager(mutableListOf()))}
@@ -126,11 +124,16 @@ class MainActivity : ComponentActivity() {
                 )
             }
 
+            val selectedLabel : MutableState<DatasetClass> = remember {mutableStateOf(
+                datasetClassList[0]
+            )}
+
             val importImageViewModel : ImportImageViewModel = viewModel(
                 factory = ImportImageViewModelFactory(
                     application = application,
                     trainingData,
                     selectedLabelIndex,
+                    datasetClassList,
                     selectedLabel
                 )
             )
@@ -167,6 +170,7 @@ class MainActivity : ComponentActivity() {
                 factory = HomeViewModelFactory(
                     application = application,
                     context = this,
+                    datasetClassList = datasetClassList,
                     navHostController = navController
                 )
             )
@@ -186,6 +190,7 @@ class MainActivity : ComponentActivity() {
                     navHostController = navController,
                     trainingData,
                     selectedLabelIndex,
+                    selectedLabel,
                     datasetManager,
                     datasetClassList
                 )
@@ -221,6 +226,7 @@ class MainActivity : ComponentActivity() {
                 factory = TrainingHistoryDetailViewModelFactory(
                     application,
                     navController,
+                    datasetClassList,
                     selectedTrainingData
                 )
             )
@@ -230,7 +236,7 @@ class MainActivity : ComponentActivity() {
             )
 
             val classifyViewModel : ClassifyViewModel = viewModel(
-                factory = ClassifyViewModelFactory(application, navController)
+                factory = ClassifyViewModelFactory(application, datasetClassList, navController)
             )
 
             //DebugView(this)

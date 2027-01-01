@@ -105,7 +105,7 @@ class AnnotateViewModel(application : Application, val context: Context, val nav
     }
 
     fun goToNextData(){
-        if ( currentAnnotateIndex.value + 1 < datasetManager.value.trainingData.size){
+        if ( currentAnnotateIndex.value + 1 < datasetManager.value.trainingDataset.size){
             currentAnnotateIndex.value += 1
         }
     }

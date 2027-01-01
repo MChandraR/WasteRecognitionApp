@@ -79,7 +79,7 @@ fun TrainingHistoryView(
             ) {
                 items(trainingHistoryViewModel?.trainingHistoryData?.size ?: 0){ idx ->
                     val trainingData = trainingHistoryViewModel?.trainingHistoryData?.get(idx) ?: return@items
-                    TrainingHistoryCard(idx + 1, trainingData.session_id, "${trainingData.last_loss}",
+                    TrainingHistoryCard(idx + 1, trainingData.session_id, "${trainingData.final_loss}",
                         getDateTimeFromTimestamp(trainingData.created_at)
                             ?.format(DateTimeFormatter.ofPattern("dd MMMM yyyy HH:mm:ss", Locale.ROOT))
                             ?: "-",

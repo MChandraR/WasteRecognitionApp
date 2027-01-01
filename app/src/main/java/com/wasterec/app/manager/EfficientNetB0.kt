@@ -9,6 +9,7 @@ import com.wasterec.app.model.ClassifierWeightModel
 import com.wasterec.app.model.ModelConfiguration
 import com.wasterec.app.model.SlidingArray
 import com.wasterec.app.model.TrainingModel
+import com.wasterec.app.utils.DatasetSeedStore
 import com.wasterec.app.utils.forceSoftwareBitmap
 import org.pytorch.IValue
 import org.pytorch.Module
@@ -184,7 +185,7 @@ class EfficientNetB0(val context: Context,  modelPath : String = "backbone.ptl")
     }
 
     @RequiresApi(Build.VERSION_CODES.O)
-    fun train(config: ModelConfiguration, dataset: List<TrainingModel>, onProgressUpdate : (epoch:Int, loss : Float)->Unit, onFinished : (totalEpoch:Int, data : Map<String, Any>? )->Unit ): Map<String, Any> {
+    fun train(config: ModelConfiguration, dataset: List<TrainingModel>, seed: Int? = null, onProgressUpdate : (epoch:Int, loss : Float)->Unit, onFinished : (totalEpoch:Int, data : Map<String, Any>? )->Unit ): Map<String, Any> {
         var weights = this.classifierWeights
         var bias = this.classifierBias
 
@@ -210,9 +211,10 @@ class EfficientNetB0(val context: Context,  modelPath : String = "backbone.ptl")
             Pair(feat, data.Label)
         }
 
+        val rng = DatasetSeedStore.createRandom(seed)
         for( epoch in 0 ..< config.epoch) {
             var totalLoss = 0f
-            val batches = featureList.shuffled().chunked(config.batchSize)
+            val batches = featureList.shuffled(rng).chunked(config.batchSize)
 
             for(batch in batches){
                 val weightGrad = Array<FloatArray>(numClasses){ FloatArray(numFeatures) }
@@ -281,7 +283,7 @@ class EfficientNetB0(val context: Context,  modelPath : String = "backbone.ptl")
         return mapOf("weights" to weights, "bias" to bias)
     }
 
-    fun trainWithFeature(featureList : List<Pair<FloatArray, Int>>, config: ModelConfiguration, dataset: List<TrainingModel>, onProgressUpdate : (epoch:Int, loss : Float)->Unit, onFinished : (totalEpoch:Int)->Unit = {}): Map<String, Any> {
+    fun trainWithFeature(featureList : List<Pair<FloatArray, Int>>, config: ModelConfiguration, dataset: List<TrainingModel>, seed: Int? = null, onProgressUpdate : (epoch:Int, loss : Float)->Unit, onFinished : (totalEpoch:Int)->Unit = {}): Map<String, Any> {
         val weights = this.classifierWeights
         val bias = this.classifierBias
 
@@ -297,9 +299,10 @@ class EfficientNetB0(val context: Context,  modelPath : String = "backbone.ptl")
         // 1. Ekstraksi fitur (Caching) - Backbone Frozen
         val featureList = featureList
 
+        val rng = DatasetSeedStore.createRandom(seed)
         for( epoch in 0 ..< config.epoch) {
             var totalLoss = 0f
-            var batches = featureList.shuffled().chunked(config.batchSize)
+            var batches = featureList.shuffled(rng).chunked(config.batchSize)
 
             for(batch in batches){
                 var weightGrad = Array<FloatArray>(numClasses){ FloatArray(numFeatures) }

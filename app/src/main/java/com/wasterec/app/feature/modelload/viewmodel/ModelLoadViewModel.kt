@@ -78,29 +78,38 @@ class ModelLoadViewModel(
 
     fun downloadBackboneModel(){
         if(!(globalModelDownloadTask?.isActive ?: false)){
-            globalModelRepository.donwloadBackboneModelFile(
-                onResponse = { response->
-                    globalModelDownloadTask = CoroutineScope(Dispatchers.IO).launch{
-                        fileManager.saveDownloadFileToDisk(
-                            "Backbone.ptl",
-                            responseBody = response,
-                            onProgress = {
-                                backboneModelDownloadProgress.value = it
+            backboneModelDownloadProgress.value = 1f
 
-                                if (checkIfBothDownloadProgressIsComplete()){
-                                    updateModelVersion(modelVersion)
-                                    CoroutineScope(Dispatchers.Main).launch{
-                                        navigateToNextPage()
-                                    }
-                                }
-                            }
-                        )
-                    }
-                },
-                onFailure = {
-
+            if (checkIfBothDownloadProgressIsComplete()){
+                updateModelVersion(modelVersion)
+                CoroutineScope(Dispatchers.Main).launch{
+                    navigateToNextPage()
                 }
-            )
+            }
+
+//            globalModelRepository.donwloadBackboneModelFile(
+//                onResponse = { response->
+//                    globalModelDownloadTask = CoroutineScope(Dispatchers.IO).launch{
+//                        fileManager.saveDownloadFileToDisk(
+//                            "Backbone.ptl",
+//                            responseBody = response,
+//                            onProgress = {
+//                                backboneModelDownloadProgress.value = it
+//
+//                                if (checkIfBothDownloadProgressIsComplete()){
+//                                    updateModelVersion(modelVersion)
+//                                    CoroutineScope(Dispatchers.Main).launch{
+//                                        navigateToNextPage()
+//                                    }
+//                                }
+//                            }
+//                        )
+//                    }
+//                },
+//                onFailure = {
+//
+//                }
+//            )
         }
     }
 

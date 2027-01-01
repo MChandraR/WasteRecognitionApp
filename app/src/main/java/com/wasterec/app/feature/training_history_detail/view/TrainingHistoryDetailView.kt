@@ -28,7 +28,9 @@ import com.patrykandpatrick.vico.compose.cartesian.layer.rememberLineCartesianLa
 import com.patrykandpatrick.vico.compose.cartesian.rememberCartesianChart
 import com.patrykandpatrick.vico.core.cartesian.axis.HorizontalAxis
 import com.patrykandpatrick.vico.core.cartesian.axis.VerticalAxis
-import com.wasterec.app.feature.importdataset.data.datasetClassList
+import com.wasterec.app.R
+import com.wasterec.app.feature.importdataset.data.DatasetClass
+//import com.wasterec.app.feature.importdataset.data.datasetClassList
 import com.wasterec.app.feature.training.ui.trainingColorList
 import com.wasterec.app.feature.training_history_detail.viewmodel.TrainingHistoryDetailViewModel
 import com.wasterec.app.shared.components.MyButton
@@ -131,7 +133,7 @@ fun TrainingHistoryDetailView(
                                 Box(modifier = Modifier.border(1.dp,
                                     trainingColorList[i], RoundedCornerShape(5.dp))){
                                     Text(
-                                        "${(trainingHistoryDetailViewModel?.label?.get(i) ?: datasetClassList[i].className).padEnd(7 + (kotlin.math.max(0,(i - 2)) * 2))} : ${trainingHistoryDetailViewModel?.selectedTrainingHistory?.value?.label_count?.get(i) ?: 0}", modifier = Modifier.padding(10.dp,8.dp), fontWeight = FontWeight.Bold, color = trainingColorList[i],
+                                        "${(trainingHistoryDetailViewModel?.label?.get(i) ?: trainingHistoryDetailViewModel?.datasetClassList[i]?.className ?: "").padEnd(7 + (kotlin.math.max(0,(i - 2)) * 2))} : ${trainingHistoryDetailViewModel?.selectedTrainingHistory?.value?.label_count?.get(i) ?: 0}", modifier = Modifier.padding(10.dp,8.dp), fontWeight = FontWeight.Bold, color = trainingColorList[i],
                                         fontSize = Typography.bodySmall.fontSize)
                                 }
                             }
@@ -141,7 +143,7 @@ fun TrainingHistoryDetailView(
                             for(i in 3 ..< 6){
                                 Box(modifier = Modifier.border(1.dp,
                                     trainingColorList[i], RoundedCornerShape(5.dp))){
-                                    Text("${(trainingHistoryDetailViewModel?.label?.get(i) ?: datasetClassList[i].className ).padEnd(7 - kotlin.math.max(0,(i - 4)))} : ${
+                                    Text("${(trainingHistoryDetailViewModel?.label?.get(i) ?: trainingHistoryDetailViewModel?.datasetClassList[i]?.className ?: "" ).padEnd(7 - kotlin.math.max(0,(i - 4)))} : ${
                                         trainingHistoryDetailViewModel?.selectedTrainingHistory?.value?.label_count?.get(
                                             i
                                         ) ?: 0
@@ -176,7 +178,7 @@ fun TrainingHistoryDetailView(
                     modifier = Modifier
                 )
                 Text(
-                    "%.3f".format(trainingHistoryDetailViewModel?.selectedTrainingHistory?.value?.last_loss ?: 0f),
+                    "%.3f".format(trainingHistoryDetailViewModel?.selectedTrainingHistory?.value?.final_loss ?: 0f),
                     fontSize = Typography.titleLarge.fontSize ,
                     fontWeight = FontWeight.Bold,
                     color = ColorAsset.primaryBlue,
