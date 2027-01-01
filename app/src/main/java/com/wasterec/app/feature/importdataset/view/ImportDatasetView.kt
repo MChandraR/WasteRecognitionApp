@@ -52,6 +52,7 @@ import com.wasterec.app.shared.components.MyButton
 import com.wasterec.app.ui.color.ColorAsset
 import com.wasterec.app.ui.theme.Typography
 import com.wasterec.app.utils.DatasetSeedConfig
+import com.wasterec.app.utils.TrainingConfigStore
 import kotlinx.coroutines.Dispatchers
 
 @Composable
@@ -181,6 +182,38 @@ fun ImportDatasetView(
                                 )
                             )
                         }
+                    }
+                }
+            }
+
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp)
+            ) {
+                Text(
+                    text = "Learning Rate",
+                    fontSize = Typography.bodyMedium.fontSize,
+                    fontWeight = FontWeight.SemiBold,
+                    color = ColorAsset.primaryBlue
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    val currentLr = importDatasetViewModel?.selectedLearningRate?.value
+                        ?: TrainingConfigStore.DEFAULT_LEARNING_RATE
+                    TrainingConfigStore.AVAILABLE_LEARNING_RATES.forEach { lrOption ->
+                        val isSelected = currentLr == lrOption
+                        FilterChip(
+                            selected = isSelected,
+                            onClick = { importDatasetViewModel?.selectLearningRate(lrOption) },
+                            label = {
+                                Text(text = lrOption.toString())
+                            },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = ColorAsset.primaryBlue,
+                                selectedLabelColor = Color.White
+                            )
+                        )
                     }
                 }
             }
