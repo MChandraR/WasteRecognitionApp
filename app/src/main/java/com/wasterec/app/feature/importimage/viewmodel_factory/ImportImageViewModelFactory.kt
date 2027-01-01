@@ -13,11 +13,12 @@ class ImportImageViewModelFactory(
     val application: Application,
     val trainingData : SnapshotStateList<TrainingModel>,
     val selectedLabelIndex : MutableState<Int>,
+    val datasetClassList : SnapshotStateList<DatasetClass>,
     val selectedLabel : MutableState<DatasetClass>
 ): ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if(modelClass.isAssignableFrom(ImportImageViewModel::class.java)){
-            return ImportImageViewModel(application = application, trainingData , selectedLabelIndex, selectedLabel) as T
+            return ImportImageViewModel(application = application, trainingData , selectedLabelIndex, datasetClassList, selectedLabel) as T
         }
 
         throw IllegalArgumentException("Incorrect class type for ImportImageViewModel")

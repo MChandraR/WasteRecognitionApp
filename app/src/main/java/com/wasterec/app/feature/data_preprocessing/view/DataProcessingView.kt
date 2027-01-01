@@ -44,7 +44,7 @@ fun DataProcessingView(
         dataProcessingViewModel?.proProcessData()
     }
 
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxSize().padding(20.dp).background(Color.White)) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.background(Color.White).fillMaxSize().padding(20.dp)) {
         Spacer(modifier = Modifier.weight(.5f))
         Text("Pra-Pemrosesan Data",
             fontSize = Typography.displaySmall.fontSize,
@@ -61,7 +61,7 @@ fun DataProcessingView(
             Row(
                 horizontalArrangement = Arrangement.spacedBy(20.dp)
             ){
-                RoundedColoredBox("${(dataProcessingViewModel?.resizedCount?.intValue)?:0}", "Resized", color = ColorAsset.primaryGreen, modifier = Modifier.weight(.5f))
+                RoundedColoredBox("${(dataProcessingViewModel?.randomCropCount?.intValue)?:0}", "Random Crop", color = ColorAsset.primaryGreen, modifier = Modifier.weight(.5f))
                 RoundedColoredBox("${(dataProcessingViewModel?.rotatedCount?.intValue)?:0}", "Rotated", color = ColorAsset.primaryPurple,  modifier = Modifier.weight(.5f))
             }
 
@@ -100,7 +100,7 @@ fun DataProcessingView(
             MyButton(
                 enabled = dataProcessingViewModel?.dataProcessingProgress?.floatValue == 1f,
                 onClick = {
-                    dataProcessingViewModel?.navigateToAnnotatePage()
+                    dataProcessingViewModel?.navigateToTrainingPage()
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {

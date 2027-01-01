@@ -5,62 +5,91 @@ import android.os.Build
 import androidx.annotation.RequiresApi
 import com.wasterec.app.model.DataTypeModel
 import com.wasterec.app.model.TrainingModel
+    import com.wasterec.app.utils.DatasetSeedStore
+import com.wasterec.app.utils.applyRandomCrop
 import com.wasterec.app.utils.flipHorizontal
 import com.wasterec.app.utils.flipVertical
 import com.wasterec.app.utils.forceSoftwareBitmap
-import com.wasterec.app.utils.generateBooleanWithChance
 import com.wasterec.app.utils.resizeWithEdgePadding
 import com.wasterec.app.utils.rotateBitmap
-import kotlin.math.ceil
 import kotlin.random.Random
 
 class DatasetManager (
-    var trainingData : MutableList<TrainingModel>
+    var trainingDataset : MutableList<TrainingModel>
 ){
+    private var validationData: MutableList<TrainingModel> = mutableListOf()
+
     var lockTrainingDataFromPreprocessing = false
-    val resizedCount = 0
-    val rotatedCount = 0
-    val horizontallyFlippedCount = 0
-    val verticallyFlippedCount = 0
-    var chancePreprocessPerLabel = arrayOf(5,5,5,5,5,5)
+    var datasetSeed: Int? = null
+    var resizedCount = 0
+    var rotatedCount = 0
+    var horizontallyFlippedCount = 0
+    var verticallyFlippedCount = 0
+    var randomCropCount = 0
 
     fun loadData(trainingData : MutableList<TrainingModel>){
-        this.trainingData.clear()
-        this.trainingData = trainingData
-        getEachLabelCount().forEachIndexed {  idx, value ->
-            this.chancePreprocessPerLabel[idx] = ceil(value.toFloat() * 0.3f).toInt()
-        }
+        this.trainingDataset.clear()
+        this.validationData.clear()
+        this.trainingDataset = trainingData
     }
 
     fun clearAlLData(){
-        this.trainingData = mutableListOf<TrainingModel>()
+        this.trainingDataset = mutableListOf()
+        this.validationData = mutableListOf()
+    }
+
+    fun getTrainingData() : MutableList<TrainingModel>{
+        return this.trainingDataset
+    }
+
+    fun getValidationData(): MutableList<TrainingModel> {
+        return this.validationData
+    }
+
+    fun splitDataTrainingVal(ratio: Float = 0.8f): Pair<List<TrainingModel>, List<TrainingModel>> {
+        val rng = DatasetSeedStore.createRandom(datasetSeed)
+        val trainingList = mutableListOf<TrainingModel>()
+        val valList = mutableListOf<TrainingModel>()
+
+        val groupedByLabel = trainingDataset.groupBy { it.Label }.toSortedMap()
+
+        groupedByLabel.forEach { (_, dataPerLabel) ->
+            val shuffledData = dataPerLabel.shuffled(rng)
+            val trainCount = (shuffledData.size * ratio).toInt()
+
+            trainingList.addAll(shuffledData.subList(0, trainCount))
+            valList.addAll(shuffledData.subList(trainCount, shuffledData.size))
+        }
+
+        return Pair(trainingList.shuffled(rng), valList.shuffled(rng))
     }
 
     fun getData() : MutableList<TrainingModel>{
-        return this.trainingData
+        return this.trainingDataset
+    }
+
+    fun getDataSize(): Int {
+        return this.trainingDataset.size + this.validationData.size
     }
 
     fun setLabelForImage(dataIndex : Int, labelIndex : Int){
-        if(dataIndex >= 0 && dataIndex < trainingData.size){
-            trainingData[dataIndex].Label = labelIndex
+        if(dataIndex >= 0 && dataIndex < trainingDataset.size){
+            trainingDataset[dataIndex].Label = labelIndex
         }
     }
-    fun getDataSize():Int{
-        return this.trainingData.size
-    }
 
-    fun getEachLabelCount(): IntArray{
+    fun getEachLabelCount(): IntArray {
         val labelOfLabelCount = IntArray(6)
-
-        trainingData.forEach {
-            labelOfLabelCount.set(it.Label, labelOfLabelCount.get(it.Label)+1)
+        val allData = trainingDataset + validationData
+        allData.forEach {
+            labelOfLabelCount[it.Label] = labelOfLabelCount[it.Label] + 1
         }
         return labelOfLabelCount
     }
 
     fun getImageDataBitmap(index : Int) : Bitmap?{
-        if(index >= 0 && index < trainingData.size){
-            return trainingData[index].Input
+        if(index >= 0 && index < trainingDataset.size){
+            return trainingDataset[index].Input
         }
         return null
     }
@@ -71,100 +100,125 @@ class DatasetManager (
             onProgress(1f)
             return this
         }
-        var resizedCount = 0
-        var rotatedCount = 0
-        var horizontallyFlippedCount = 0
-        var verticallyFlippedCount = 0
-        var totalDataCount = 0
-        var ogTrainingData = mutableListOf<TrainingModel>()
 
-        val processedTrainingData = trainingData.shuffled().map { item ->
-            totalDataCount+=1
-            onProgress(((totalDataCount/trainingData.size).toFloat()))
-            var imageData = forceSoftwareBitmap(item.Input)
-            var currentTypes = item.Type
-
-            if (resizeImage ) {
-                if (!(imageData.width == 224 && imageData.height == 224))imageData = resizeWithEdgePadding(imageData)
-                currentTypes += DataTypeModel.RESIZED
-                resizedCount++
-            }
-
-           if(chancePreprocessPerLabel[item.Label] > 0){
-               chancePreprocessPerLabel[item.Label] -= 1
-               val preprocessType = Random.nextInt(0,3)
-               if(preprocessType == 0){
-                   val (rotatedImg, isRotated) = applyRandomRotation(imageData, chance = 1.0)
-
-                   ogTrainingData.add( TrainingModel(imageData, item.Label, currentTypes) )
-                   imageData = rotatedImg
-                   currentTypes += DataTypeModel.ROTATED
-                   rotatedCount++
-
-               }
-
-               if(preprocessType == 1){
-                   val (hFlippedImg, isHFlipped) = applyRandomHorizontalFlip(imageData, 1.0)
-                   ogTrainingData.add( TrainingModel(imageData, item.Label, currentTypes) )
-                   imageData = hFlippedImg
-                   currentTypes += DataTypeModel.FLIPPED_HORIZONTALLY
-                   horizontallyFlippedCount++
-               }
-
-               if(preprocessType == 2){
-                   val (vFlippedImg, isVFlipped) = applyRandomVerticallyFlip(imageData,1.0)
-                   ogTrainingData.add( TrainingModel(imageData, item.Label, currentTypes) )
-                   imageData = vFlippedImg
-                   currentTypes += DataTypeModel.FLIPPED_VERTICALLY
-                   verticallyFlippedCount++
-               }
-           }
-
-
-            TrainingModel(imageData, item.Label, currentTypes)
-        }
-
-        println("Total proses : ${processedTrainingData.size}")
-        println("Total og : ${ogTrainingData.size}")
-
-        this.trainingData = processedTrainingData.toMutableList()
-        this.trainingData.addAll(ogTrainingData)
-        onResult?.invoke(listOf(resizedCount, rotatedCount, horizontallyFlippedCount, verticallyFlippedCount))
-
-        println("Image count : ${trainingData.size}")
-        println("Resized Image : $resizedCount")
-        println("Rotated Image : $rotatedCount")
-        println("Horizontally Flipped Image : $horizontallyFlippedCount")
-        println("Vertically Flipped Image : $verticallyFlippedCount")
-
-        rotatedCount = 0
+        // Reset hitungan counter
         resizedCount = 0
+        rotatedCount = 0
         horizontallyFlippedCount = 0
         verticallyFlippedCount = 0
+        randomCropCount = 0
+
+        val finalTrainingList = mutableListOf<TrainingModel>()
+        val finalValidationList = mutableListOf<TrainingModel>()
+
+        val rng = DatasetSeedStore.createRandom(datasetSeed)
+
+        // 1. Grouping berdasarkan label terlebih dahulu agar proporsi per label terjaga presisi 2x lipat
+        val groupedByLabel = trainingDataset.groupBy { it.Label }.toSortedMap()
+
+        var totalAugmentasiDibuat = 0
+        // Hitung total augmentasi yang dibutuhkan secara keseluruhan untuk progress bar
+        val totalTargetGlobal = (2 * trainingDataset.size)
+        val totalValGlobal = groupedByLabel.map { (_, data) -> data.size - (data.size * 0.8f).toInt() }.sum()
+        val totalAugmentasiDibutuhkanGlobal = totalTargetGlobal - totalValGlobal - (trainingDataset.size - totalValGlobal)
+
+        groupedByLabel.forEach { (label, dataPerLabel) ->
+            val totalAwalLabel = dataPerLabel.size
+            val shuffledData = dataPerLabel.shuffled(rng)
+
+            // Split 80:20 per label
+            val trainCount = (shuffledData.size * 0.8f).toInt()
+            val labelTrainAsli = shuffledData.subList(0, trainCount)
+            val labelValAsli = shuffledData.subList(trainCount, shuffledData.size)
+
+            // --- PERUBAHAN DISINI: Memproses data validasi dengan hanya menggunakan Random Crop ---
+            val processedLabelValAsli = labelValAsli.map { item ->
+                var img = forceSoftwareBitmap(item.Input)
+                val currentTypes = item.Type.toMutableList()
+
+                // Gunakan random crop untuk menjaga kualitas data lapangan asli
+                img = applyRandomCrop(img, random = rng)
+                currentTypes += DataTypeModel.RANDOM_CROP
+                randomCropCount++
+
+                TrainingModel(img, item.Label, currentTypes.toTypedArray())
+            }
+            finalValidationList.addAll(processedLabelValAsli)
+
+            // Target per label: 2 * total awal - data val
+            val targetTrainingSizeLabel = (2 * totalAwalLabel) - labelValAsli.size
+            val augmentasiDibutuhkanLabel = targetTrainingSizeLabel - labelTrainAsli.size
+
+            // Jalankan resize pada data training asli (jika diaktifkan)
+            val processedLabelTrainAsli = labelTrainAsli.map { item ->
+                var img = forceSoftwareBitmap(item.Input)
+                val currentTypes = item.Type.toMutableList()
+                if (resizeImage && !(img.width == 224 && img.height == 224)) {
+                    img = resizeWithEdgePadding(img)
+                    currentTypes += DataTypeModel.RESIZED
+                    resizedCount++
+                }
+                TrainingModel(img, item.Label, currentTypes.toTypedArray())
+            }
+            finalTrainingList.addAll(processedLabelTrainAsli)
+
+            // Buat augmentasi khusus untuk label ini agar jumlahnya pas berkali lipat
+            for (i in 0 until augmentasiDibutuhkanLabel) {
+                val baseItem = processedLabelTrainAsli[i % processedLabelTrainAsli.size]
+                var augmentedImg = forceSoftwareBitmap(baseItem.Input)
+                val augmentedTypes = baseItem.Type.toMutableList()
+
+                when (rng.nextInt(0, 4)) {
+                    0 -> {
+                        val angles = listOf(30f, 60f, 90f, 120f, 150f, 180f, 210f, 240f, 270f, 300f, 330f)
+                        augmentedImg = rotateBitmap(augmentedImg, angles.random(rng))
+                        augmentedTypes += DataTypeModel.ROTATED
+                        rotatedCount++
+                    }
+                    1 -> {
+                        augmentedImg = flipHorizontal(augmentedImg)
+                        augmentedTypes += DataTypeModel.FLIPPED_HORIZONTALLY
+                        horizontallyFlippedCount++
+                    }
+                    2 -> {
+                        augmentedImg = flipVertical(augmentedImg)
+                        augmentedTypes += DataTypeModel.FLIPPED_VERTICALLY
+                        verticallyFlippedCount++
+                    }
+                    3 -> {
+                        augmentedImg = applyRandomCrop(augmentedImg, random = rng)
+                        augmentedTypes += DataTypeModel.RANDOM_CROP
+                        randomCropCount++
+                    }
+                }
+
+                finalTrainingList.add(TrainingModel(augmentedImg, label, augmentedTypes.toTypedArray()))
+
+                totalAugmentasiDibuat++
+                if (totalAugmentasiDibutuhkanGlobal > 0) {
+                    onProgress(totalAugmentasiDibuat.toFloat() / totalAugmentasiDibutuhkanGlobal)
+                }
+            }
+        }
+
+        // 2. Simpan hasil akhir ke variabel global
+        this.validationData = finalValidationList.toMutableList()
+        this.trainingDataset = finalTrainingList.shuffled(rng).toMutableList()
+
+        // Invoke hasil count ke callback
+        onResult?.invoke(listOf(resizedCount, rotatedCount, horizontallyFlippedCount, verticallyFlippedCount, randomCropCount))
+
+        println("--- HASIL AKHIR PER LABEL ---")
+        val finalTrainGrouped = this.trainingDataset.groupBy { it.Label }
+        val finalValGrouped = this.validationData.groupBy { it.Label }
+
+        groupedByLabel.keys.forEach { label ->
+            val awal = groupedByLabel[label]?.size ?: 0
+            val trainAkhir = finalTrainGrouped[label]?.size ?: 0
+            val valAkhir = finalValGrouped[label]?.size ?: 0
+            println("Label $label -> Awal: $awal, Train Akhir: $trainAkhir, Val: $valAkhir | Total (Train+Val): ${trainAkhir + valAkhir} (Harus 2x lipat dari $awal -> ${awal * 2})")
+        }
 
         return this
     }
-
-    fun applyRandomRotation(bitmap : Bitmap, chance : Double = .1): Pair<Bitmap, Boolean> {
-        val angles = listOf(30f,45f,60f )
-        if(generateBooleanWithChance(chance)){
-            return Pair(rotateBitmap(bitmap, angles.random()), true)
-        }
-        return Pair(bitmap,false)
-    }
-
-    fun applyRandomHorizontalFlip(bitmap: Bitmap, chance:Double = 0.1): Pair<Bitmap, Boolean>{
-        if(generateBooleanWithChance(chance)){
-            return Pair(flipHorizontal(bitmap), true)
-        }
-        return Pair(bitmap, false)
-    }
-
-    fun applyRandomVerticallyFlip(bitmap: Bitmap, chance:Double = 0.1): Pair<Bitmap, Boolean>{
-        if(generateBooleanWithChance(chance)){
-            return Pair(flipVertical(bitmap), true)
-        }
-        return Pair(bitmap, false)
-    }
-
 }

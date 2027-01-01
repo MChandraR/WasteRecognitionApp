@@ -25,6 +25,7 @@ class TrainingHistoryViewModel(val app: Application, val navHostController: NavH
             onSuccess = { trainingDataList ->
                 trainingHistoryData.clear()
                 trainingHistoryData.addAll(trainingDataList)
+                println("Total data training : ${trainingHistoryData.size}")
             },
             onFailed = {
 

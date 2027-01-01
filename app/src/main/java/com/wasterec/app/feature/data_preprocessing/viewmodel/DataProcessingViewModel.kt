@@ -14,6 +14,7 @@ import androidx.navigation.NavHostController
 import com.wasterec.app.manager.DatasetManager
 import com.wasterec.app.model.Destination
 import com.wasterec.app.model.TrainingModel
+import com.wasterec.app.utils.DatasetSeedStore
 
 class DataProcessingViewModel(
     application: Application,
@@ -28,6 +29,7 @@ class DataProcessingViewModel(
     val rotatedCount : MutableIntState = mutableIntStateOf(0)
     val horizontallyFlippedCount : MutableIntState = mutableIntStateOf(0)
     val verticallyFlippedCount : MutableIntState = mutableIntStateOf(0)
+    val randomCropCount : MutableIntState = mutableIntStateOf(0)
 
     val dataProcessingProgress : MutableFloatState = mutableFloatStateOf(0f)
 
@@ -38,7 +40,8 @@ class DataProcessingViewModel(
     @RequiresApi(Build.VERSION_CODES.O)
     fun proProcessData(){
         if (!datasetManager.value.lockTrainingDataFromPreprocessing) {
-            datasetManager.value.loadData(trainingData.map { it.copy() }.toMutableList())
+            datasetManager.value.datasetSeed = DatasetSeedStore.getEffectiveSeed(getApplication<Application>().baseContext)
+//            datasetManager.value.loadData(trainingData.map { it.copy() }.toMutableList())
             datasetManager.value.preProcessTrainingData(
                 resizeImage = true,
                 onProgress = { dataProcessingProgress.floatValue = it }) {
@@ -46,6 +49,7 @@ class DataProcessingViewModel(
                 rotatedCount.intValue = it[1]
                 horizontallyFlippedCount.intValue = it[2]
                 verticallyFlippedCount.intValue = it[3]
+                randomCropCount.intValue = it[4]
                 println("Total rotated dll : ${it.sum()}")
             }
             datasetManager.value.lockTrainingDataFromPreprocessing = true
@@ -59,5 +63,9 @@ class DataProcessingViewModel(
 //        trainingData.clear()
 //        trainingData.addAll(datasetManager.value.getData())
         navHostController.navigate(Destination.Annotate)
+    }
+
+    fun navigateToTrainingPage(){
+        navHostController.navigate(Destination.Training)
     }
 }

@@ -59,6 +59,7 @@ fun AnnotateView(
         if(!(annotateViewModel?.isModelLoading?.value?:false)) {
             Column(
                 modifier = Modifier
+                    .background(Color.White)
                     .fillMaxSize()
                     .padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -105,7 +106,12 @@ fun AnnotateView(
                                         .height(300.dp)
                                         .padding(top = 16.dp)
                                         .background(Color.Transparent)
-                                        .clip(RoundedCornerShape(10)),
+                                        .clip(RoundedCornerShape(10))
+                                        .clickable(true){
+//                                            annotateViewModel?.navHostController?.navigate(
+//                                                Destination.Preprocess)
+                                            annotateViewModel.getAcc()
+                                        },
                                     contentScale = ContentScale.Crop
                                 )
 
@@ -126,7 +132,7 @@ fun AnnotateView(
                         tint = ColorAsset.primaryBlue,
                         modifier = Modifier.padding(0.dp, 10.dp).size(40.dp).clickable(true){
                             annotateViewModel?.goToPreviousData()
-                            annotateViewModel?.datasetManager?.value?.trainingData?.get(annotateViewModel?.currentAnnotateIndex?.value ?:0)?.Input?.let { bitmap ->
+                            annotateViewModel?.datasetManager?.value?.trainingDataset?.get(annotateViewModel?.currentAnnotateIndex?.value ?:0)?.Input?.let { bitmap ->
                                 annotateViewModel.classifyImage(bitmap)
                             }
                         }
@@ -138,39 +144,47 @@ fun AnnotateView(
                     ) {
 
                         Text(
+                             "Label :",
+                            textAlign = TextAlign.Center,
+                            fontSize = Typography.titleMedium.fontSize,
+                            color = ColorAsset.primaryBlue,
+                            modifier = Modifier.fillMaxWidth().padding(top = 20.dp)
+                        )
+
+                        Text(
                             annotateViewModel?.predictResult?.value ?: "Logam",
                             textAlign = TextAlign.Center,
                             fontSize = Typography.titleLarge.fontSize,
                             fontWeight = FontWeight.Bold,
                             color = ColorAsset.primaryBlue,
-                            modifier = Modifier.fillMaxWidth().padding(top = 20.dp)
+                            modifier = Modifier.fillMaxWidth()
                         )
 
-                        Row(
-                            horizontalArrangement = Arrangement.Center,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 20.dp)
-                        ) {
-                            Text(
-                                "Confident Lv : ",
-                                fontSize = Typography.titleLarge.fontSize,
-                                textAlign = TextAlign.Center
-                            )
-                            Text(
-                                ( if (annotateViewModel?.confidentLevel?.value != 0f)  "%.2f".format(Locale.ROOT, (annotateViewModel?.getConfidentLevelString() ?: 17.2937f )) else "-") + "%",
-                                fontSize = Typography.titleLarge.fontSize,
-                                color = ColorAsset.darkerBlue,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
+//                        Row(
+//                            horizontalArrangement = Arrangement.Center,
+//                            modifier = Modifier
+//                                .fillMaxWidth()
+//                                .padding(vertical = 20.dp)
+//                        ) {
+//                            Text(
+//                                "Confident Lv : ",
+//                                fontSize = Typography.titleLarge.fontSize,
+//                                textAlign = TextAlign.Center
+//                            )
+//                            Text(
+//                                ( if (annotateViewModel?.confidentLevel?.value != 0f)  "%.2f".format(Locale.ROOT, (annotateViewModel?.getConfidentLevelString() ?: 17.2937f )) else "-") + "%",
+//                                fontSize = Typography.titleLarge.fontSize,
+//                                color = ColorAsset.darkerBlue,
+//                                fontWeight = FontWeight.Bold
+//                            )
+//                        }
                     }
 
                     Icon(painterResource(R.drawable.outline_chevron_right_24), "",
                         tint = ColorAsset.primaryBlue,
                         modifier = Modifier.padding(0.dp, 10.dp).size(40.dp).clickable(true){
                                 annotateViewModel?.goToNextData()
-                                annotateViewModel?.datasetManager?.value?.trainingData?.get(annotateViewModel?.currentAnnotateIndex?.value ?:0)?.Input?.let { bitmap ->
+                                annotateViewModel?.datasetManager?.value?.trainingDataset?.get(annotateViewModel?.currentAnnotateIndex?.value ?:0)?.Input?.let { bitmap ->
                                     annotateViewModel.classifyImage(bitmap)
                                 }
                             }
@@ -228,7 +242,7 @@ fun AnnotateView(
                                     (annotateViewModel?.datasetManager?.value?.getDataSize() ?: 0) - 1,
                                     (annotateViewModel?.currentAnnotateIndex?.value ?: 0) + 1
                                 )
-                                annotateViewModel?.datasetManager?.value?.trainingData?.get(nextIndex)?.Input?.let { bitmap ->
+                                annotateViewModel?.datasetManager?.value?.trainingDataset?.get(nextIndex)?.Input?.let { bitmap ->
                                     annotateViewModel.classifyImage(bitmap)
                                 }
                                 //Validasi jika index terakhir / gambar terakhir maka lanjut ke halaman selanjutnya
@@ -237,7 +251,7 @@ fun AnnotateView(
                                         ?: 0) - 1
                                 ) {
                                     annotateViewModel?.isRedirected?.value = true
-                                    annotateViewModel?.navHostController?.navigate(Destination.Training)
+                                    annotateViewModel?.navHostController?.navigate(Destination.Preprocess)
                                 }
                                 annotateViewModel?.currentAnnotateIndex?.value = nextIndex
                             },
@@ -300,7 +314,7 @@ fun AnnotateView(
                         annotateViewModel.currentAnnotateIndex.value + 1
                     )
                     annotateViewModel.showLabelSelectionMenu.value = false
-                    annotateViewModel.datasetManager.value.trainingData.get(nextIndex).Input.let { bitmap ->
+                    annotateViewModel.datasetManager.value.trainingDataset.get(nextIndex).Input.let { bitmap ->
                         annotateViewModel.classifyImage(bitmap)
                     }
 
@@ -308,7 +322,7 @@ fun AnnotateView(
                     if (!annotateViewModel.isRedirected.value &&  (annotateViewModel.currentAnnotateIndex.value
                                 ) >= annotateViewModel.datasetManager.value.getDataSize() - 1
                     ) {
-                        annotateViewModel.navHostController.navigate(Destination.Training)
+                        annotateViewModel.navHostController.navigate(Destination.Preprocess)
                         annotateViewModel.isRedirected.value = true
                     }
                     annotateViewModel.currentAnnotateIndex.value = nextIndex

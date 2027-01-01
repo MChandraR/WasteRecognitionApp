@@ -75,8 +75,8 @@ fun TrainingView(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(20.dp)
             .background(Color.White)
+            .padding(20.dp)
         ,
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
@@ -241,6 +241,7 @@ fun TrainingView(
         )
 
         MyButton(
+            enabled = !(trainingViewModel?.isTraining?.value ?: true),
             onClick = {
                 //trainingViewModel?.reInit() //THIS CAUSE DOUBLE LOCAL TRAINING
                 trainingViewModel?.navigateToFinishTrainingView()

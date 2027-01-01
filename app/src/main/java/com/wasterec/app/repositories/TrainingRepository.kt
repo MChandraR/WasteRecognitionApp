@@ -50,7 +50,7 @@ class TrainingRepository(val context: Context, val onException : (e : Exception)
 
             if (response.isSuccessful) {
                 response.body()?.data?.let {
-                    onSuccess(it.map { TrainingData(it.session_id, it.user_id, it.weight_id, it.num_data, it.label_count, it.created_at, it.status, it.loss, it.last_loss) })
+                    onSuccess(it.map { TrainingData(it.session_id, it.user_id, it.weight_id, it.num_data, it.label_count, it.init_loss, it.training_loss, it.final_loss, it.created_at, it.status, it.memory_usage, it.training_time, it.energy_usage, it.model_version, it.init_accuracy, it.final_accuracy, it.local_accuracy) })
                 }
             } else {
                 println("Response : ${response.code()}")

@@ -5,10 +5,12 @@ import android.content.Context
 import android.widget.Toast
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.application
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavHostController
+import com.wasterec.app.feature.importdataset.data.DatasetClass
 import com.wasterec.app.helper.GlobalModelError
 import com.wasterec.app.manager.FileManager
 import com.wasterec.app.manager.JsonFileManager
@@ -27,6 +29,7 @@ import java.io.File
 
 class HomeViewModel(
     val navHostController: NavHostController,
+    val datasetClassList : SnapshotStateList<DatasetClass>,
     application: Application
 ) : AndroidViewModel(application = application) {
     val globalModelInfoModel : MutableState<GlobalModelInfoModel?> = mutableStateOf(null)
@@ -39,9 +42,17 @@ class HomeViewModel(
     val isThereRemainDataset = mutableStateOf(true)
     val isUserAlreadyLoggedIn = mutableStateOf(false)
 
-
+    fun navigateToLoginScreen(){
+        CoroutineScope(Dispatchers.Main).launch{
+            navHostController.navigate(Destination.Login) {
+                popUpTo(0) { inclusive = true }
+                launchSingleTop = true
+            }
+        }
+    }
 
     fun getGlobalModelInfo(){
+        println(navHostController.currentDestination?.route.toString())
         globalModelRepository.fetchGlobalModel({ error, result ->
             println("Berhasil mendapatkan data global model")
 
@@ -50,14 +61,13 @@ class HomeViewModel(
                 println("Berhasil mendapatkan data global model ${globalModelInfoModel.value?.model_name}")
             }else{
 
-                CoroutineScope(Dispatchers.Main).launch{
-                    if (error is GlobalModelError.Unauthorized){
-                        navHostController.navigate(Destination.Login) {
-                            popUpTo(0) { inclusive = true }
-                            launchSingleTop = true
-                        }
-                    }
-                    Toast.makeText(globalModelRepository.context, error.message,  Toast.LENGTH_LONG).show()
+                if (error is GlobalModelError.Unauthorized) {
+                    navigateToLoginScreen()
+                    Toast.makeText(
+                        globalModelRepository.context,
+                        error.message,
+                        Toast.LENGTH_LONG
+                    ).show()
                 }
                 println(error.message)
             }
@@ -130,6 +140,7 @@ class HomeViewModel(
     }
 
     fun logout(){
+        navigateToLoginScreen()
         sharedPreferenceService.removeStringValue("authToken")
     }
 
