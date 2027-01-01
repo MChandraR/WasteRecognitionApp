@@ -21,6 +21,7 @@ import com.wasterec.app.model.Destination
 import com.wasterec.app.model.TrainingModel
 import com.wasterec.app.utils.DatasetSeedStore
 import com.wasterec.app.utils.DirichletDistribution
+import com.wasterec.app.utils.TrainingConfigStore
 import com.wasterec.app.utils.resizeWithEdgePadding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -44,6 +45,7 @@ class ImportDatasetViewModel(
     val showCancelConfirmDialog = mutableStateOf(false)
     val isImportingFolder : MutableState<Boolean> = mutableStateOf(false)
     val selectedSeed : MutableState<Int?> = mutableStateOf(DatasetSeedStore.getEffectiveSeed(context))
+    val selectedLearningRate : MutableState<Float> = mutableStateOf(TrainingConfigStore.getLearningRate(context))
 
     // Urutan label 0-5: Plastik, Kertas, Kaca, Logam, Kardus, Sampah/Lainnya/Trash (ID + EN fallback)
     private val labelFolderKeywords: List<List<String>> = listOf(
@@ -61,6 +63,7 @@ class ImportDatasetViewModel(
         val effectiveSeed = DatasetSeedStore.getEffectiveSeed(context)
         selectedSeed.value = effectiveSeed
         datasetManager.value.datasetSeed = effectiveSeed
+        selectedLearningRate.value = TrainingConfigStore.getLearningRate(context)
     }
 
     fun selectSeed(seed: Int?) {
@@ -68,6 +71,11 @@ class ImportDatasetViewModel(
         val effectiveSeed = DatasetSeedStore.getEffectiveSeed(context)
         selectedSeed.value = effectiveSeed
         datasetManager.value.datasetSeed = effectiveSeed
+    }
+
+    fun selectLearningRate(learningRate: Float) {
+        TrainingConfigStore.saveLearningRate(context, learningRate)
+        selectedLearningRate.value = learningRate
     }
 
     fun getTrainingDatasetCount():Int{
