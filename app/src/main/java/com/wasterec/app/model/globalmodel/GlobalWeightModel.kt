@@ -25,6 +25,7 @@ data class GlobalWeightModel(
     val upload_bytes : Long = 0L,
     val download_bytes : Long = 0L,
     val download_latency_ms : Long = 0L,
+    val dataset_seed : Int? = null,
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
